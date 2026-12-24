@@ -2,11 +2,11 @@
 
 Extract the source ZIP on the supported G615JPR, BIOS 321, i9-14900HX. Start Setup.cmd as a regular user. Press Enter for preview, B for local staging or P for the only installation destination, the Windows EFI system partition. Keep a working Windows Boot Manager entry. An unstable profile can corrupt data.
 
-Choose **P** in G615UV. Review the target and confirm INSTALL PC in the administrator window. Setup checks for a unique Windows GPT EFI system partition, Windows Boot Manager and enough room to leave 64 MiB free. It stages the three files together, checks their hashes and renames the directory into place. It never formats this partition or changes the boot order.
+Choose **P** in G615UV. Review the target and confirm INSTALL PC in the administrator window. Setup checks for a unique Windows GPT EFI system partition, Windows Boot Manager and enough room to leave 64 MiB free. For a new installation it stages the three files together, checks their hashes and renames the directory into place. If Windows hides the partition from Get-Volume, setup checks the exact same volume GUID through Win32_Volume. It never formats this partition or changes the boot order.
 
 Copying the files does **not** enable automatic startup. If your firmware offers a one-time EFI file picker, choose **EFI/G615UV/uv.efi**. If no picker exists, copying alone does not launch UV. Use only an approved firmware launch method. Keep normal Windows Boot Manager as the default. To stop using UV, boot Windows directly. To remove an unused copy, back it up and remove only the G615UV folder you created after confirming nothing boots from it.
 
-Repeat installation verifies identical files and stops on conflicting images, settings or artwork. Back up earlier versions first. Use the installed manager for profile changes. There is no removable-drive installation or formatting option. The application retains its existing manual boot compatibility.
+Repeat installation verifies the program and leaves the existing profile and artwork intact. For a recognized prior build, P saves the old image in the local Recovery folder and replaces only uv.efi. Unknown or separately signed images are preserved. If you enrolled an image hash, a changed build needs its own approval before booting. The manager can also upgrade recognized versions using Tools → Rebuild. Back up earlier versions first. Use the installed manager for profile changes. There is no removable-drive installation or formatting option. The application retains its existing manual boot compatibility.
 
 ## Secure Boot and BitLocker
 

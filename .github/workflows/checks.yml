@@ -47,3 +47,6 @@ jobs:
             if ($LASTEXITCODE) { throw "$test failed" }
           }
           pwsh -NoProfile -STA -File ./Test-Scene.ps1 -Image $image.Path
+      - name: Stage a local package without attached hardware
+        shell: pwsh
+        run: ./Setup.ps1 -NonInteractive -Mode Build -ZigPath ./build/compiler/ziglang/zig.exe -Edk2Path ./build/edk2

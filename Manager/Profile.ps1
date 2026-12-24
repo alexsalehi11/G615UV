@@ -222,7 +222,7 @@ function Get-ManagerSnapshot {
         $esp=Get-ManagerEsp
         $candidate=Get-ManagerProfile ($esp+'\uv.cfg')
         $hash=Get-FileDigest ($esp+'\uv.efi')
-        if(!$hash -or !$script:MasterHash -or $hash -ne $script:MasterHash){
+        if(!$hash -or !$script:MasterHash -or ($hash -ne $script:MasterHash -and !(Test-G615PreviousImage $hash))){
             throw 'EFI image differs from the local build. Sync is unavailable.'
         }
         $script:LiveHash=$hash
@@ -243,8 +243,12 @@ function Publish-Rebuild($Built){
     $fw=(Get-ManagerEsp)+'\uv.efi'
     $bytes=Get-CandidateImage $Built.Path
     if([Convert]::ToHexString([Security.Cryptography.SHA256]::HashData($bytes)) -ne $Built.Hash){throw 'The build changed.'}
-    if((Get-FileDigest $pc) -ne $script:MasterHash -or (Get-FileDigest $fw) -ne $script:LiveHash -or $script:MasterHash -ne $script:LiveHash){throw 'Firmware copies differ or changed since refresh. No image was published.'}
-    if($Built.Hash -eq $script:MasterHash){return}
+    if((Get-FileDigest $pc) -ne $script:MasterHash -or (Get-FileDigest $fw) -ne $script:LiveHash -or ($script:MasterHash -ne $script:LiveHash -and !(Test-G615PreviousImage $script:LiveHash))){throw 'Firmware copies differ or changed since refresh. No image was published.'}
+    if($Built.Hash -eq $script:MasterHash -and $Built.Hash -eq $script:LiveHash){return}
+    $restore=Join-Path $script:HomeDir ('Recovery\EFI-'+[guid]::NewGuid().ToString('N')+'.efi.bak')
+    $prior=Get-CandidateImage $fw
+    if(([Convert]::ToHexString([Security.Cryptography.SHA256]::HashData($prior))) -ne $script:LiveHash){throw 'Installed image changed.'}
+    Save-ManagerFile $restore $prior ''
     $backup=Join-Path $script:HomeDir 'Recovery\Previous-build.efi.bak'
     $old=Get-CandidateImage $pc
     Save-ManagerFile $backup $old (Get-FileDigest $backup)

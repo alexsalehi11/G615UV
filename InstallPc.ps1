@@ -13,11 +13,14 @@ function Get-PCDestination {
     $vol=Select-SystemVolume $parts $env:G615UV_ESP
     $part=$parts | Where-Object IsSystem
     $disk=Get-Disk -Number $part.DiskNumber
-    $fs=@($part | Get-Volume)
+    $free=Get-G615FreeSpace $part $vol
     if($disk.BusType -in 'USB','SD','MMC' -or $disk.IsReadOnly -or $part.IsReadOnly -or
-       $fs.Count -ne 1 -or $fs[0].FileSystem -ne 'FAT32' -or $fs[0].HealthStatus -ne 'Healthy' -or
        ![IO.File]::Exists($vol+'EFI\Microsoft\Boot\bootmgfw.efi')){throw 'Cannot verify the Windows EFI partition.'}
-    if(![IO.Directory]::Exists($vol+'EFI\G615UV') -and $fs[0].SizeRemaining -lt ($required+64MB)){
+    $need=$required
+    if([IO.Directory]::Exists($vol+'EFI\G615UV')){
+        $need=if((Get-PackageHash ($vol+'EFI\G615UV\uv.efi')) -eq $Image){0}else{[IO.FileInfo]::new("$source/uv.efi").Length}
+    }
+    if($need -and $free -lt ($need+64MB)){
         throw 'Insufficient space to retain 64 MiB free for system servicing.'
     }
     Write-Host "Windows EFI system partition on disk $($part.DiskNumber), partition $($part.PartitionNumber)"
@@ -29,8 +32,9 @@ try{
     $required=0
     foreach($name in 'uv.efi','uv.cfg','uv.skin'){$required+=[IO.FileInfo]::new("$source/$name").Length}
     $vol=Get-PCDestination
+    Write-Host 'Upgrades back up a recognized EFI image and preserve settings. New images may require Secure Boot enrollment.'
     Write-Host "Copy only EFI\G615UV (image SHA256 $Image). No boot entry or security changes."
     if((Read-Host 'Confirm you have recovery access. Type INSTALL PC') -cne 'INSTALL PC'){throw 'Cancelled.'}
     if((Get-PCDestination) -ne $vol){throw 'System partition changed.'}
-    Install-G615Package $source $vol @($Image,$Config,$Skin)
+    Install-G615Package $source $vol @($Image,$Config,$Skin) -Upgrade
 }catch{Write-Warning $_.Exception.Message;[void](Read-Host 'Press Enter to close');exit 1}

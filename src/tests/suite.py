@@ -10,6 +10,7 @@ def run(*a,**kw):
     passed+=1
     return result
 print('PE',digest,flush=True)
+run('ok',padded=True)
 run('ok',usb='single')
 run('rejected',usb='single')
 for layout in ('duplicate','missing','data'):

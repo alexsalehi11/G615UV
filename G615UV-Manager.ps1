@@ -65,7 +65,7 @@ function Update-EditorStatus{
     $u.Sync.IsEnabled=$null -ne $script:Live -and !$invalid -and !$script:ThemeIssue -and $script:LiveHash -eq $script:MasterHash -and ($efiDiff -or $script:Dirty -or $script:ThemePending -or $script:Live.Hash -ne $script:Local.Hash)
     $u.Reset.IsEnabled=$script:Dirty
     $u.Export.IsEnabled=!$invalid
-    $u.Rebuild.IsEnabled=!!$script:Live -and !$script:Dirty -and $script:LiveHash -eq $script:MasterHash
+    $u.Rebuild.IsEnabled=!!$script:Live -and !$script:Dirty
     $u.Notepad.IsEnabled=!$script:Dirty
     $u.SyncBadge.Background='#30271D';$u.SyncText.Foreground=$script:Warm
     if(!$script:Live){$u.SyncText.Text='PC only'}
@@ -88,7 +88,7 @@ function Update-EditorStatus{
         $u.Status.Text='Saved on this PC only'
         $u.Hint.Text='Sync to EFI to use this profile at boot.'
     }elseif($script:LiveHash -ne $script:MasterHash){
-        $u.Status.Text='Boot program versions differ';$u.Hint.Text='Check the hashes under Tools before making changes.'
+        $u.Status.Text='Boot program versions differ';$u.Hint.Text='Use Tools to rebuild and confirm the upgrade before syncing.'
     }else{
         $u.Status.Text='Profile ready for the next boot'
         $u.Hint.Text='EFI shows saved offsets. Last boot shows CPU replies before Windows started.'
@@ -298,10 +298,10 @@ function Invoke-ManagerAction([string]$Action){
                 try{
                     $script:NewBuild=& (Join-Path $script:HomeDir 'src\Build.ps1')
                 }finally{$script:Wnd.Cursor='Arrow'}
-                if($script:NewBuild.Hash -eq $script:MasterHash){
+                if($script:NewBuild.Hash -eq $script:MasterHash -and $script:LiveHash -eq $script:MasterHash){
                     Show-G615Message 'No change to the program' 'The build matches the installed image. No EFI files were replaced.' $script:NewBuild.Hash
                 }else{
-                    $content=@('CURRENT SHA-256',$script:MasterHash,'','NEW SHA-256',$script:NewBuild.Hash,'',$script:NewBuild.Path)
+                    $content=@('INSTALLED SHA-256',$script:LiveHash,'','NEW SHA-256',$script:NewBuild.Hash,'',$script:NewBuild.Path)
                     Show-G615Message 'Install the rebuilt program?' 'Only install a reviewed build. This changes the EFI executable and may require Secure Boot authorization. Your profile is untouched.' ($content -join [Environment]::NewLine) 'Install' 'Install build'
                 }
             }

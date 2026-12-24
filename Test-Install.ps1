@@ -39,6 +39,19 @@ foreach($kind in 'Microsoft/Boot/bootmgfw.efi'){
     $cfg="$root/EFI/G615UV/uv.cfg"
     [IO.File]::WriteAllText($cfg,'custom')
     Reject {Install-G615Package $src $root $hashes}
+    . "$PSScriptRoot/Manager/Portable.ps1"
+    $boot="$root/EFI/G615UV/uv.efi"
+    [IO.File]::WriteAllText($boot,'foreign')
+    Reject {Install-G615Package $src $root $hashes -Upgrade -BackupRoot $temp}
+    if([IO.File]::ReadAllText($boot) -ne 'foreign'){throw 'Unknown image overwritten'}
+    & {
+        $accepted=Get-PackageHash $boot
+        function Test-G615PreviousImage($Hash){$Hash -eq $accepted}
+        Install-G615Package $src $root $hashes -Upgrade -BackupRoot $temp
+        Install-G615Package $src $root $hashes -Upgrade -BackupRoot $temp
+        if((Get-PackageHash $boot) -ne $hashes[0]){throw 'Upgrade failed'}
+        if(!(Get-ChildItem "$temp/Recovery" -Filter '*.bak'|Where-Object {(Get-PackageHash $_.FullName) -eq $accepted})){throw 'No verified backup'}
+    }
     if([IO.File]::ReadAllText($cfg) -ne 'custom' -or [IO.File]::ReadAllText($loader) -ne 'existing'){throw 'Overwrite'}
 }
 'PASS: PC EFI layout, repeat installs and conflicting profiles'

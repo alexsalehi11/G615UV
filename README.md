@@ -23,13 +23,15 @@ The editor also works directly without setup. Run **pwsh -NoProfile -STA -File .
 | Mode | Requirements | Behavior |
 | --- | --- | --- |
 | Preview | Windows x64 with PowerShell 7 and WPF | Local edits and animated previews only. No system partition access. |
-| Build | G615JPR.321, Core i9-14900HX, 24 cores / 32 logical processors | Choose B in setup. Compile locally and stage the program, configuration and matching artwork under Build/Package-…/EFI/G615UV. |
+| Build | Windows x64 with PowerShell 7 and WPF | Choose B in setup. Compile locally and stage the program, configuration and matching artwork under Build/Package-…/EFI/G615UV. |
 | PC EFI partition | Supported PC with a unique Windows system partition | Choose **P** and confirm the administrative copy. No automatic boot entry. |
 | Existing installation | Same target, authorized image and a Windows EFI system partition with an existing G615UV installation | Run **pwsh -NoProfile -STA -File ./G615UV-Manager.ps1 -UseInstalled**. This explicitly requests administrator access. The manager checks the volume and image before enabling synchronization. |
 
 Build mode can download and verify the compiler and headers. To provide your own, pass -ZigPath and -Edk2Path to Setup.ps1. The build uses the current local profile. If the local uv.efi differs, setup saves the previous image in Recovery and refreshes the working copy. This does not update the installed EFI application. Rebuild a package after changing the profile or design. Treat generated packages as private.
 
 **Boot safety.** Staging a package does not install a boot entry or activate voltage changes. Setup installs only to EFI/G615UV on the Windows EFI system partition. Local build and preview modes remain available. [Read the PC installation guide, Secure Boot menu map and BitLocker precautions](BOOT.md). Use an approved boot path and keep independent Windows boot and recovery access. A zero profile specifies zero offsets and is not a request to preserve an existing tune. The app checks CPU topology and firmware policy again at boot. A positive Windows-side match is not proof that the firmware will accept settings.
+
+PC installation and live use still require BIOS 321, a G615JPR with the i9-14900HX, 24 cores and 32 logical processors. Builds can be prepared on another Windows x64 PC. The manager can upgrade a recognized previous image through Tools → Rebuild. Synchronization resumes after both copies match. Keep your original build until you verify the new one.
 
 Existing installations no longer need a hard-coded volume path. Windows must report one unambiguous GPT system partition with a volume GUID. If supplied, G615UV_ESP is an additional pin. A mismatch stops access. The manager never assigns a drive letter. The application does not change security settings or boot order.
 
@@ -71,7 +73,7 @@ pwsh -NoProfile -STA -File ./Test-Scene.ps1 -Image $image.Path -Python $python
 
 Use 64-bit Python 3.13 on Windows. The emulator provides synthetic hardware responses and mock firmware services. The scene test uses nonzero synthetic data because the rejection tests require a change to be attempted. Never use those test inputs as a boot profile.
 
-This build passed 228 emulated executions, 16 graphics and timing scenarios, and 55 Eclipse scene checks. These runs do not certify any physical computer. Hardware installation and boot testing are outside this release.
+This build passed 229 emulated executions, 16 graphics and timing scenarios, and 55 Eclipse scene checks. These runs do not certify any physical computer. Hardware installation and boot testing are outside this release.
 
 ## Architecture and recovery
 

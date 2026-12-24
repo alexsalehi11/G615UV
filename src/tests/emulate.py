@@ -27,7 +27,7 @@ error=1<<63
 def pack(x):return struct.pack('<Q',x)
 def wide(s):return (s+'\0').encode('utf-16le')
 RA,RB,RC,RD,R8,R9,SP,IP=(UC_X86_REG_RAX,UC_X86_REG_RBX,UC_X86_REG_RCX,UC_X86_REG_RDX,UC_X86_REG_R8,UC_X86_REG_R9,UC_X86_REG_RSP,UC_X86_REG_RIP)
-def emulate(case='ok',config=cfg,scope=12,shuffle=0,change=0,desired=None,graphics=None,oldlog=False,breakblt=0,usepassive=False,theme=None,theme_ok=False,deny=0,duration=None,capture=None,blt_us=0,zero_clock=False,observe=None,present_observer=None,usb=None):
+def emulate(case='ok',config=cfg,scope=12,shuffle=0,change=0,desired=None,graphics=None,oldlog=False,breakblt=0,usepassive=False,theme=None,theme_ok=False,deny=0,duration=None,capture=None,blt_us=0,zero_clock=False,observe=None,present_observer=None,usb=None,padded=False):
     import zlib
     if desired is None: desired=words
     base=0x13800000+shuffle*0x10000
@@ -152,6 +152,7 @@ def emulate(case='ok',config=cfg,scope=12,shuffle=0,change=0,desired=None,graphi
         typ=c.mem_read(t,1)[0]
         assert typ in (0,1)
         name=b'G615JPR.321' if not typ else b'ROG Strix G16 G615JPR_G615JPR'
+        if padded:name=b' '+name.lower()+b'\t'
         if case=='badbios' and not typ:name=b'G615JPR.320'
         if case=='badmodel' and typ:name=b'Other Model'
         c.mem_write(record,bytes([typ,6,0,0,0,1])+name+b'\0\0');put(p,record)

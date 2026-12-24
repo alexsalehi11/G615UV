@@ -2,9 +2,7 @@
 [CmdletBinding()]
 param([string]$ZigPath,[string]$Edk2Path,[switch]$Download,[switch]$NonInteractive,[ValidateSet('Preview','Build','PC')][string]$Mode='Preview',[switch]$NoLaunch)
 $ErrorActionPreference='Stop'
-if([Security.Principal.WindowsPrincipal]::new([Security.Principal.WindowsIdentity]::GetCurrent()).IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator)){
-    throw 'Run setup as a standard user. Only PC installation requests elevation.'
-}
+# Already elevated shells are supported. Tools.ps1 pins the compiler in this case.
 . "$PSScriptRoot/Tools.ps1"
 & {
     . "$PSScriptRoot/G615UV-Manager.ps1" -LoadFunctions -LocalOnly
@@ -24,7 +22,7 @@ if(!$NonInteractive -and !$PSBoundParameters.ContainsKey('Mode')){
 if($NonInteractive -and $Mode -eq 'PC'){throw 'Installation requires confirmation.'}
 if($Mode -ne 'Preview'){
     . "$PSScriptRoot/Manager/Portable.ps1"
-    Assert-G615Target
+    if($Mode -eq 'PC'){Assert-G615Target}
     if(!$NonInteractive -and !$Download -and (!$ZigPath -or !$Edk2Path)){
         $Download=(Read-Host 'Allow checksum-verified Zig and EDK II downloads if missing? [Y/N]') -eq 'Y'
     }
