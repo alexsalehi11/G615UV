@@ -6,6 +6,12 @@ A Windows editor, a model-specific x64 UEFI application and a CPU emulation test
 
 **Start with the offline preview.** The firmware targets the ASUS ROG Strix G16 G615JPR with an Intel Core i9-14900HX and BIOS 321. It is experimental. An unsuitable configuration or firmware error can cause instability, boot failure or data loss. A successful readback does not establish stability. This repository contains no prebuilt EFI, boot installer, enrollment keys or personal tuning profile.
 
+## BIOS updates
+
+As ASUS releases new BIOS versions for the ROG Strix G16 G615JPR, we plan to publish G615UV compatibility updates here after testing each version.
+
+**Current support: BIOS 321 only.** G615UV skips voltage changes on other BIOS versions. After updating your BIOS, check this page for confirmed support before using the boot application. G615UV does not update itself automatically.
+
 ## Try the editor without touching the boot partition
 
 Use Windows with PowerShell 7 and the desktop WPF libraries. In a fresh checkout, run the following from the repository root. The copy commands leave any existing local files alone.
