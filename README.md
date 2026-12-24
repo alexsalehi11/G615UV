@@ -39,6 +39,22 @@ Existing installations no longer need a hard-coded volume path. Windows must rep
 pwsh -NoProfile -STA -File ./Manager/Theme.ps1 -Stage 21 -PreviewPath ./BuildPreview.png
 ```
 
+## Secure Boot screenshots
+
+These [ASUS reference screens](https://www.asus.com/support/faq/1050047/) illustrate the menu path. Your G615JPR firmware may look different. Before changing settings, [check BitLocker and recovery access](BOOT.md#secure-boot-and-bitlocker).
+
+**1. Open Advanced settings with F7**
+
+![ASUS UEFI step 1 — Open Advanced settings with F7](https://km-ap.asus.com/uploads/PhotoLibrarys/8a53fc79-6a00-4a96-8408-a7e886967aef/20230320162910995_ZH_1.png)
+
+**2. Select Security → Secure Boot**
+
+![ASUS UEFI step 2 — Select Security → Secure Boot](https://km-ap.asus.com/uploads/PhotoLibrarys/8a53fc79-6a00-4a96-8408-a7e886967aef/20230320163108307_ZH_2.png)
+
+**3. Locate Secure Boot Control**
+
+![ASUS UEFI step 3 — Locate Secure Boot Control](https://km-ap.asus.com/uploads/PhotoLibrarys/8a53fc79-6a00-4a96-8408-a7e886967aef/20230320163220279_ZH_3.png)
+
 ## Test offline
 
 ```powershell
