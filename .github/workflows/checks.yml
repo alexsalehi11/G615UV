@@ -16,3 +16,31 @@ jobs:
       - name: Validate manager, sample and presets offline
         shell: pwsh
         run: pwsh -NoProfile -STA -File ./Test-Preview.ps1
+      - name: Test portable profile initialization and hardware guards
+        run: pwsh -NoProfile -STA -File ./Test-Compatibility.ps1
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - uses: actions/checkout@v4
+        with:
+          repository: tianocore/edk2
+          ref: fbe0805b2091393406952e84724188f8c1941837
+          path: build/edk2
+          sparse-checkout: MdePkg/Include
+          persist-credentials: false
+      - name: Install pinned Zig compiler
+        shell: pwsh
+        run: |
+          'ziglang==0.13.0 --hash=sha256:b64b2aa936ebbfeecfbb2611df331a5474edebe1246b98c2f56d6ae4d58b71fc' | Set-Content build/zig-pinned.txt
+          python -m pip install --no-deps --only-binary=:all: --require-hashes --target build/compiler -r build/zig-pinned.txt
+      - name: Compile and emulate without hardware access
+        shell: pwsh
+        run: |
+          python -m pip install --only-binary=:all: -r src/tests/requirements.txt
+          if ($LASTEXITCODE) { throw 'Emulator setup failed' }
+          $image = & ./src/Build.ps1 -ZigPath ./build/compiler/ziglang/zig.exe -Edk2Path ./build/edk2
+          foreach ($test in 'suite.py','graph-tests.py') {
+            python -B "./src/tests/$test" $image.Path
+            if ($LASTEXITCODE) { throw "$test failed" }
+          }
+          pwsh -NoProfile -STA -File ./Test-Scene.ps1 -Image $image.Path

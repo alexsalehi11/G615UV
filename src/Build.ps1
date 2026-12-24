@@ -4,7 +4,12 @@ param([string]$ZigPath, [string]$Edk2Path, [string]$OutputDirectory)
 $ErrorActionPreference='Stop'
 if(!$ZigPath){$ZigPath=$env:G615_ZIG}
 if(!$Edk2Path){$Edk2Path=$env:G615_EDK2}
-if(!$ZigPath -or !$Edk2Path){throw 'Provide -ZigPath and -Edk2Path or set G615_ZIG and G615_EDK2.'}
+if(!$ZigPath -or !$Edk2Path){
+    . "$PSScriptRoot/../Tools.ps1"
+    $cached=Get-G615BuildTools -ZigPath $ZigPath -Edk2Path $Edk2Path
+    $ZigPath=$cached.ZigPath
+    $Edk2Path=$cached.Edk2Path
+}
 if(!$OutputDirectory){$OutputDirectory=Join-Path (Split-Path -Parent $PSScriptRoot) 'Build'}
 $headers=Join-Path $Edk2Path 'MdePkg\Include'
 if(!(Test-Path -LiteralPath $ZigPath -PathType Leaf) -or !(Test-Path -LiteralPath "$headers\Uefi.h")){

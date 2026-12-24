@@ -48,8 +48,11 @@ venv/
 !src/tests/README.txt
 !src/tests/requirements.txt
 
-
 /BuildPreview.png
 *.skin.*
 *.bak.*
 /BuildPreview-*.png
+/Profiles/
+*.tmp
+*.old
+*.cache

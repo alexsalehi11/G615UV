@@ -42,12 +42,8 @@ function Read-Receipt([string]$body,[string]$conf,[datetime]$modified,[datetime]
 }
 function Show-FirmwareResult([datetime]$boot){
     try{
-        $disk=(Get-Partition -DriveLetter C).DiskNumber
-        $sys=@(Get-Partition -DiskNumber $disk | Where-Object IsSystem)
-        $esp=$env:G615UV_ESP
-        if(!$env:G615UV_ESP){throw 'No explicitly pinned system volume. Use offline mode.'}
-        if($sys.Count -ne 1 -or $esp -notin $sys[0].AccessPaths){throw 'Cannot identify the original system partition'}
-        $dir=$esp+'EFI\G615UV\'
+        . "$PSScriptRoot\Portable.ps1"
+        $dir=(Get-InstalledG615Path)+'\'
         $receipt=Get-Item -LiteralPath ($dir+'uv-last.txt')
         if ($receipt.Length -ne 2048){throw 'Unexpected receipt size'}
         $conf=Get-Item -LiteralPath ($dir+'uv.cfg')

@@ -9,13 +9,7 @@ function Test-ManagerAdmin {
 function Get-ManagerEsp {
     if($script:PreviewOnly){throw 'Offline preview cannot access the system partition.'}
     if(!(Test-ManagerAdmin)){throw 'Administrator access is required to read the EFI partition.'}
-    $sys=@(Get-Partition -DiskNumber (Get-Partition -DriveLetter C -ErrorAction Stop).DiskNumber -ErrorAction Stop |Where-Object IsSystem)
-    $expected=$env:G615UV_ESP
-    if(!$env:G615UV_ESP){throw 'No explicitly pinned system volume. Use offline mode.'}
-    if($sys.Count -ne 1 -or $sys[0].GptType -ne '{c12a7328-f81f-11d2-ba4b-00a0c93ec93b}' -or $expected -notin $sys[0].AccessPaths){throw 'The original system partition was not found. No other disk will be used.'}
-    $loc=$expected+'EFI\G615UV'
-    if(![IO.File]::Exists($loc+'\uv.efi') -or ![IO.File]::Exists($loc+'\uv.cfg')){throw 'The G615UV installation could not be verified on the system partition.'}
-    return $loc
+    return Get-InstalledG615Path
 }
 function Get-FileDigest([string]$Path){
     if(![IO.File]::Exists($Path)){return ''}
@@ -223,10 +217,16 @@ function Get-ManagerSnapshot {
     $script:Local=Get-ManagerProfile $script:ProfileFile
     $script:MasterHash=Get-FileDigest (Join-Path $script:HomeDir 'uv.efi')
     $script:Live=$null;$script:Receipt=$null;$script:LiveHash='';$script:Problem='';$script:LogNote=''
+    if($script:PreviewOnly){$script:Problem='Local preview. Changes stay on this PC.';return}
     try{
         $esp=Get-ManagerEsp
-        $script:Live=Get-ManagerProfile ($esp+'\uv.cfg')
-        $script:LiveHash=Get-FileDigest ($esp+'\uv.efi')
+        $candidate=Get-ManagerProfile ($esp+'\uv.cfg')
+        $hash=Get-FileDigest ($esp+'\uv.efi')
+        if(!$hash -or !$script:MasterHash -or $hash -ne $script:MasterHash){
+            throw 'EFI image differs from the local build. Sync is unavailable.'
+        }
+        $script:LiveHash=$hash
+        $script:Live=$candidate
         try{$script:Receipt=Read-BootSummary ($esp+'\uv-last.txt') $script:BootTime}
         catch{$script:LogNote=$_.Exception.Message}
     }catch{$script:Problem=$_.Exception.Message}

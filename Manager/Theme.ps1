@@ -17,7 +17,8 @@ $ErrorActionPreference='Stop'
 $location=Split-Path -Parent $PSScriptRoot
 $manager=Join-Path $location 'G615UV-Manager.ps1'
 if([Threading.Thread]::CurrentThread.ApartmentState -ne 'STA'){throw 'Launch with pwsh -STA.'}
-. $manager -LoadFunctions
+. $manager -LoadFunctions -UseInstalled:$Apply
+Initialize-LocalStudio $location
 Initialize-BootDesigner
 if(!$DesignPath){$DesignPath=Join-Path $location 'Themes\Current.json'}
 if(!(Test-Path -LiteralPath $DesignPath -PathType Leaf)){throw 'Select an existing JSON or .g615theme design.'}

@@ -1,9 +1,12 @@
 #Requires -Version 7.0
 [CmdletBinding()]
-param([switch]$LocalOnly,[switch]$LoadFunctions)
+param([switch]$LocalOnly,[switch]$LoadFunctions,[switch]$UseInstalled)
 $ErrorActionPreference='Stop'
 $script:HomeDir=$PSScriptRoot
-$script:PreviewOnly=[bool]$LocalOnly -or !$env:G615UV_ESP
+if($UseInstalled -and $LocalOnly){throw 'Choose one mode.'}
+$script:PreviewOnly=!$UseInstalled
+$LocalOnly=$script:PreviewOnly
+. "$PSScriptRoot\Manager\Portable.ps1"
 $script:ProfileFile=Join-Path $script:HomeDir 'uv.cfg'
 . "$PSScriptRoot\Manager\Profile.ps1"
 . "$PSScriptRoot\Manager\Design.ps1"
@@ -421,19 +424,19 @@ function New-ManagerWindow{
 }
 if($LoadFunctions){return}
 try{
-    if(!$env:G615UV_ESP){$LocalOnly=$true}
+    Initialize-LocalStudio $script:HomeDir
     if(!$LocalOnly -and !(Test-ManagerAdmin)){
         $pw=Join-Path $PSHOME 'pwsh.exe'
         try{
-            Start-Process -FilePath $pw -WindowStyle Hidden -Verb RunAs -ArgumentList @('-NoProfile','-STA','-File',('"'+$PSCommandPath+'"')) -ErrorAction Stop
+            Start-Process -FilePath $pw -WindowStyle Hidden -Verb RunAs -ArgumentList @('-NoProfile','-STA','-File',('"'+$PSCommandPath+'"'),'-UseInstalled') -ErrorAction Stop
             return
-        }catch{$LocalOnly=$true}
+        }catch{$LocalOnly=$true;$script:PreviewOnly=$true}
     }
     $window=New-ManagerWindow
     if($LocalOnly){
         $script:Local=Get-ManagerProfile $script:ProfileFile
         $script:MasterHash=Get-FileDigest "$script:HomeDir\uv.efi"
-        $script:Problem='Local preview only. No system partition selected.'
+        $script:Problem='Local preview. Changes stay on this PC.'
     }else{Get-ManagerSnapshot}
     Show-EditorSnapshot
     [void]$window.ShowDialog()

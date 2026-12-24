@@ -2,8 +2,9 @@
 setlocal
 set "PSEXE=%LOCALAPPDATA%\Microsoft\WindowsApps\pwsh.exe"
 if not exist "%PSEXE%" set "PSEXE=%ProgramFiles%\PowerShell\7\pwsh.exe"
+if not exist "%PSEXE%" set "PSEXE=%~dp0build\tools\powershell\pwsh.exe"
 if not exist "%PSEXE%" (
-  echo PowerShell 7 was not found.
+  echo Run Setup.cmd first to get a portable copy of PowerShell 7.
   pause
   exit /b 1
 )

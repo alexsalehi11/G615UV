@@ -12,17 +12,25 @@ As ASUS releases new BIOS versions for the ROG Strix G16 G615JPR, we plan to pub
 
 **Current support: BIOS 321 only.** G615UV skips voltage changes on other BIOS versions. After updating your BIOS, check this page for confirmed support before using the boot application. G615UV does not update itself automatically.
 
-## Try the editor without touching the boot partition
+## First run on Windows x64
 
-Use Windows with PowerShell 7 and the desktop WPF libraries. In a fresh checkout, run the following from the repository root. The copy commands leave any existing local files alone.
+[Get Boot Studio](https://github.com/alexsalehi11/G615UV/releases/latest) · [Windows checks](https://github.com/alexsalehi11/G615UV/actions/workflows/checks.yml)
 
-```powershell
-if (!(Test-Path ./uv.cfg)) { Copy-Item ./uv.cfg.example ./uv.cfg }
-if (!(Test-Path ./Themes/Current.json)) { Copy-Item ./Themes/Presets/Eclipse.g615theme ./Themes/Current.json }
-pwsh -NoProfile -STA -File ./G615UV-Manager.ps1 -LocalOnly
-```
+Extract the source archive into a writable local folder. Run **Setup.cmd** as a regular user. It offers a private PowerShell 7 download if needed. Press Enter for the editor. Subsequent launches can use **Run-G615UV-Manager.bat**.
 
-The included launcher also selects local mode. The sample contains fourteen zero values for previewing graphics. Never assume a profile is safe to boot. The manager has no default system volume. Live synchronization requires an existing installation and an explicit local volume pin; no installer is provided.
+The editor also works directly without setup. Run **pwsh -NoProfile -STA -File ./G615UV-Manager.ps1**. It creates missing folders, a zero-offset local profile and the Eclipse design on first use. If the preset is missing it uses the built-in design. It preserves existing data. Invalid existing files are reported instead of being silently replaced.
+
+| Mode | Requirements | Behavior |
+| --- | --- | --- |
+| Preview | Windows x64 with PowerShell 7 and WPF | Local edits and animated previews only. No system partition access. |
+| Build | G615JPR.321, Core i9-14900HX, 24 cores / 32 logical processors | Choose B in setup. Compile locally and stage the program, configuration and matching artwork under Build/Package-…/EFI/G615UV. |
+| Existing installation | Same target, authorized image and a Windows EFI system partition with an existing G615UV installation | Run **pwsh -NoProfile -STA -File ./G615UV-Manager.ps1 -UseInstalled**. This explicitly requests administrator access. The manager checks the volume and image before enabling synchronization. |
+
+Build mode can download and verify the compiler and headers. To provide your own, pass -ZigPath and -Edk2Path to Setup.ps1. The build uses the current local profile. Rebuild a package after changing the profile or design. Treat generated packages as private.
+
+**Boot safety.** Staging a package does not install a boot entry or activate voltage changes. The firmware expects its own EFI/G615UV directory on the same system volume as Windows Boot Manager. A separate USB volume cannot be substituted. Use an approved boot path and keep independent Windows boot and recovery access. A zero profile specifies zero offsets and is not a request to preserve an existing tune. The app checks CPU topology and firmware policy again at boot. A positive Windows-side match is not proof that the firmware will accept settings.
+
+Existing installations no longer need a hard-coded volume path. Windows must report one unambiguous GPT system partition with a volume GUID. If supplied, G615UV_ESP is an additional pin. A mismatch stops access. The manager never assigns a drive letter. The application does not change security settings or boot order.
 
 **Customize** lets you choose among 20 presets, change colors and layout, adjust animation timing and preview the result. To render a single frame into a new PNG after the setup above:
 
@@ -36,7 +44,7 @@ pwsh -NoProfile -STA -File ./Manager/Theme.ps1 -Stage 21 -PreviewPath ./BuildPre
 pwsh -NoProfile -STA -File ./Test-Preview.ps1
 ```
 
-This compiles the desktop renderer, validates the sample and renders every preset at 1280 × 800. The Windows CI job runs this check. It does not execute the firmware.
+This compiles the desktop renderer, validates the sample and renders every preset at 1280 × 800. Test-Compatibility.ps1 also checks first-run creation, preservation of settings, synthetic hardware mismatches and ambiguous EFI volumes. CI runs the desktop checks and builds the firmware for emulation.
 
 ### Firmware build and emulator
 
