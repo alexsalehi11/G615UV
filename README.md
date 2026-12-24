@@ -29,7 +29,7 @@ The editor also works directly without setup. Run **pwsh -NoProfile -STA -File .
 
 Build mode can download and verify the compiler and headers. To provide your own, pass -ZigPath and -Edk2Path to Setup.ps1. The build uses the current local profile. Rebuild a package after changing the profile or design. Treat generated packages as private.
 
-**Boot safety.** Staging a package does not install a boot entry or activate voltage changes. Setup installs only to EFI/G615UV on the Windows EFI system partition. Local build and preview modes remain available. [Read the PC installation guide, Secure Boot screenshots and BitLocker precautions](BOOT.md). Use an approved boot path and keep independent Windows boot and recovery access. A zero profile specifies zero offsets and is not a request to preserve an existing tune. The app checks CPU topology and firmware policy again at boot. A positive Windows-side match is not proof that the firmware will accept settings.
+**Boot safety.** Staging a package does not install a boot entry or activate voltage changes. Setup installs only to EFI/G615UV on the Windows EFI system partition. Local build and preview modes remain available. [Read the PC installation guide, Secure Boot menu map and BitLocker precautions](BOOT.md). Use an approved boot path and keep independent Windows boot and recovery access. A zero profile specifies zero offsets and is not a request to preserve an existing tune. The app checks CPU topology and firmware policy again at boot. A positive Windows-side match is not proof that the firmware will accept settings.
 
 Existing installations no longer need a hard-coded volume path. Windows must report one unambiguous GPT system partition with a volume GUID. If supplied, G615UV_ESP is an additional pin. A mismatch stops access. The manager never assigns a drive letter. The application does not change security settings or boot order.
 
@@ -39,21 +39,13 @@ Existing installations no longer need a hard-coded volume path. Windows must rep
 pwsh -NoProfile -STA -File ./Manager/Theme.ps1 -Stage 21 -PreviewPath ./BuildPreview.png
 ```
 
-## Secure Boot screenshots
+## G615JPR Secure Boot menu
 
-These [ASUS reference screens](https://www.asus.com/support/faq/1050047/) illustrate the menu path. Your G615JPR firmware may look different. Before changing settings, [check BitLocker and recovery access](BOOT.md#secure-boot-and-bitlocker).
+[Read the recovery precautions and enrollment steps](BOOT.md#secure-boot-and-bitlocker) before changing firmware settings. This diagram uses menu labels from the G615JPR 320 and 321 firmware. G615UV still requires BIOS 321.
 
-**1. Open Advanced settings with F7**
+![G615JPR extended Security menu and the two enrollment options](docs/secure-boot.svg)
 
-![ASUS UEFI step 1 — Open Advanced settings with F7](https://km-ap.asus.com/uploads/PhotoLibrarys/8a53fc79-6a00-4a96-8408-a7e886967aef/20230320162910995_ZH_1.png)
-
-**2. Select Security → Secure Boot**
-
-![ASUS UEFI step 2 — Select Security → Secure Boot](https://km-ap.asus.com/uploads/PhotoLibrarys/8a53fc79-6a00-4a96-8408-a7e886967aef/20230320163108307_ZH_2.png)
-
-**3. Locate Secure Boot Control**
-
-![ASUS UEFI step 3 — Locate Secure Boot Control](https://km-ap.asus.com/uploads/PhotoLibrarys/8a53fc79-6a00-4a96-8408-a7e886967aef/20230320163220279_ZH_3.png)
+For the unsigned build, **Enroll Efi Image** applies to one reviewed `EFI/G615UV/uv.efi` image. Certificate enrollment is a separate option for signed builds.
 
 ## Test offline
 
