@@ -24,13 +24,12 @@ The editor also works directly without setup. Run **pwsh -NoProfile -STA -File .
 | --- | --- | --- |
 | Preview | Windows x64 with PowerShell 7 and WPF | Local edits and animated previews only. No system partition access. |
 | Build | G615JPR.321, Core i9-14900HX, 24 cores / 32 logical processors | Choose B in setup. Compile locally and stage the program, configuration and matching artwork under Build/Package-…/EFI/G615UV. |
-| USB | Removable FAT32 stick on the supported PC | Choose **U**. Pair with G615Setup 1.2 for option 3 on the shared USB. |
 | PC EFI partition | Supported PC with a unique Windows system partition | Choose **P** and confirm the administrative copy. No automatic boot entry. |
 | Existing installation | Same target, authorized image and a Windows EFI system partition with an existing G615UV installation | Run **pwsh -NoProfile -STA -File ./G615UV-Manager.ps1 -UseInstalled**. This explicitly requests administrator access. The manager checks the volume and image before enabling synchronization. |
 
 Build mode can download and verify the compiler and headers. To provide your own, pass -ZigPath and -Edk2Path to Setup.ps1. The build uses the current local profile. Rebuild a package after changing the profile or design. Treat generated packages as private.
 
-**Boot safety.** Staging a package does not install a boot entry or activate voltage changes. The PC installation uses Windows Boot Manager on the same volume. From USB, the app requires one eligible NVMe EFI system partition and loads Windows Boot Manager before tuning. [Read the shared USB and PC guide, including Secure Boot screenshots and BitLocker precautions](BOOT.md). Use an approved boot path and keep independent Windows boot and recovery access. A zero profile specifies zero offsets and is not a request to preserve an existing tune. The app checks CPU topology and firmware policy again at boot. A positive Windows-side match is not proof that the firmware will accept settings.
+**Boot safety.** Staging a package does not install a boot entry or activate voltage changes. Setup installs only to EFI/G615UV on the Windows EFI system partition. Local build and preview modes remain available. [Read the PC installation guide, Secure Boot screenshots and BitLocker precautions](BOOT.md). Use an approved boot path and keep independent Windows boot and recovery access. A zero profile specifies zero offsets and is not a request to preserve an existing tune. The app checks CPU topology and firmware policy again at boot. A positive Windows-side match is not proof that the firmware will accept settings.
 
 Existing installations no longer need a hard-coded volume path. Windows must report one unambiguous GPT system partition with a volume GUID. If supplied, G615UV_ESP is an additional pin. A mismatch stops access. The manager never assigns a drive letter. The application does not change security settings or boot order.
 

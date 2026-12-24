@@ -21,9 +21,9 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.13'
-      - name: Verify USB guards without physical disks
+      - name: Verify EFI package in temporary folders
         shell: pwsh
-        run: ./Test-Usb.ps1
+        run: ./Test-Install.ps1
       - uses: actions/checkout@v4
         with:
           repository: tianocore/edk2
