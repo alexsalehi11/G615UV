@@ -30,9 +30,8 @@ if($Mode -ne 'Preview'){
     }
     $tools=Get-G615BuildTools -ZigPath $ZigPath -Edk2Path $Edk2Path -Download:$Download
     $image=& "$PSScriptRoot/src/Build.ps1" @tools
-    $master=Join-Path $PSScriptRoot 'uv.efi'
-    if(![IO.File]::Exists($master)){[IO.File]::Copy($image.Path,$master,$false)}
-    if((Get-FileHash -LiteralPath $master).Hash -ne $image.Hash){throw 'An existing local image differs. It has been preserved. Use a fresh checkout for a clean build.'}
+    . "$PSScriptRoot/Install.ps1"
+    Update-LocalImage $PSScriptRoot $image
     $cfg=Join-Path $PSScriptRoot 'uv.cfg'
     $configHash=(Get-FileHash -LiteralPath $cfg).Hash
     $themePath=Join-Path $PSScriptRoot 'Themes/Current.json'
@@ -65,7 +64,6 @@ if($Mode -ne 'Preview'){
     Write-Host "Verified local package: $stage"
     if($Mode -eq 'PC'){
         . "$PSScriptRoot/Admin.ps1"
-        . "$PSScriptRoot/Install.ps1"
         $skinHash=Get-PackageHash "$out/uv.skin"
         Write-Warning 'Review BOOT.md and keep your BitLocker recovery key available before boot testing.'
         if((Read-Host 'Request administrator access to copy files to the PC EFI partition? [Y/N]') -ne 'Y'){return}

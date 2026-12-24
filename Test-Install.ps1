@@ -16,6 +16,19 @@ $hashes=foreach($f in $names){
     [IO.File]::WriteAllText("$src/$f",$f)
     Get-PackageHash "$src/$f"
 }
+$image=[pscustomobject]@{Path="$src/uv.efi";Hash=$hashes[0]}
+Update-LocalImage $temp $image
+[IO.File]::WriteAllText("$temp/uv.efi",'previous')
+$image.Hash=$hashes[1]
+Reject {Update-LocalImage $temp $image}
+if([IO.File]::ReadAllText("$temp/uv.efi") -ne 'previous'){throw 'Changed master on bad digest'}
+$image.Hash=$hashes[0]
+Update-LocalImage $temp $image
+Update-LocalImage $temp $image
+$copies=@(Get-ChildItem "$temp/Recovery" -Filter '*.efi.bak')
+if($copies.Count -ne 1 -or [IO.File]::ReadAllText($copies[0].FullName) -ne 'previous' -or
+    (Get-PackageHash "$temp/uv.efi") -ne $image.Hash){throw 'Local refresh or backup failed'}
+'PASS: first build, digest mismatch, local update, backup and repeat build'
 foreach($kind in 'Microsoft/Boot/bootmgfw.efi'){
     $root=Join-Path $temp ([guid]::NewGuid().ToString('N'))
     $loader="$root/EFI/$kind"

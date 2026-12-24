@@ -4,6 +4,32 @@ function Get-PackageHash([string]$Path){
     try{[Convert]::ToHexString([Security.Cryptography.SHA256]::HashData($stream))}
     finally{$stream.Dispose()}
 }
+# Update only the working copy. Never use this for the system partition.
+function Update-LocalImage([string]$Folder,$Image){
+    $master=Join-Path $Folder 'uv.efi'
+    if((Get-PackageHash $Image.Path) -ne $Image.Hash){throw 'Build changed before staging.'}
+    if([IO.File]::Exists($master) -and (Get-PackageHash $master) -eq $Image.Hash){return}
+    $id=[guid]::NewGuid().ToString('N')
+    $temp=Join-Path $Folder "uv-$id.tmp"
+    [IO.File]::Copy($Image.Path,$temp,$false)
+    try{
+        if((Get-PackageHash $temp) -ne $Image.Hash){throw 'Local image copy failed verification.'}
+        if([IO.File]::Exists($master)){
+            $old=Get-PackageHash $master
+            $recovery=[IO.Directory]::CreateDirectory((Join-Path $Folder 'Recovery'))
+            if($recovery.Attributes -band [IO.FileAttributes]::ReparsePoint){throw 'Redirected recovery directory.'}
+            $backup=Join-Path $recovery.FullName ("uv-"+$old.Substring(0,12)+"-$id.efi.bak")
+            [IO.File]::Replace($temp,$master,$backup)
+            if((Get-PackageHash $backup) -ne $old){throw 'Previous image changed during replacement. Inspect Recovery.'}
+            Write-Host "Previous local image saved to $backup"
+        }else{
+            [IO.File]::Move($temp,$master)
+        }
+        if((Get-PackageHash $master) -ne $Image.Hash){throw 'Local image verification failed.'}
+    }finally{
+        if([IO.File]::Exists($temp)){[IO.File]::Delete($temp)}
+    }
+}
 function Install-G615Package([string]$Source,[string]$Root,[string[]]$Hashes){
     $names='uv.efi','uv.cfg','uv.skin'
     if($Hashes.Count -ne 3){throw 'Three digests required.'}
