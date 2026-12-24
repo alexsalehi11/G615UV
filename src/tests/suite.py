@@ -10,6 +10,10 @@ def run(*a,**kw):
     passed+=1
     return result
 print('PE',digest,flush=True)
+run('ok',usb='single')
+run('rejected',usb='single')
+for layout in ('duplicate','missing','data'):
+    run('nomgr',usb=layout)
 for scope in 4,12:
     for j in [0,1,3,17,31,50]:
         run('ok',shuffle=j,scope=scope)

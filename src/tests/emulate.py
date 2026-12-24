@@ -27,7 +27,7 @@ error=1<<63
 def pack(x):return struct.pack('<Q',x)
 def wide(s):return (s+'\0').encode('utf-16le')
 RA,RB,RC,RD,R8,R9,SP,IP=(UC_X86_REG_RAX,UC_X86_REG_RBX,UC_X86_REG_RCX,UC_X86_REG_RDX,UC_X86_REG_R8,UC_X86_REG_R9,UC_X86_REG_RSP,UC_X86_REG_RIP)
-def emulate(case='ok',config=cfg,scope=12,shuffle=0,change=0,desired=None,graphics=None,oldlog=False,breakblt=0,usepassive=False,theme=None,theme_ok=False,deny=0,duration=None,capture=None,blt_us=0,zero_clock=False,observe=None,present_observer=None):
+def emulate(case='ok',config=cfg,scope=12,shuffle=0,change=0,desired=None,graphics=None,oldlog=False,breakblt=0,usepassive=False,theme=None,theme_ok=False,deny=0,duration=None,capture=None,blt_us=0,zero_clock=False,observe=None,present_observer=None,usb=None):
     import zlib
     if desired is None: desired=words
     base=0x13800000+shuffle*0x10000
@@ -120,6 +120,12 @@ def emulate(case='ok',config=cfg,scope=12,shuffle=0,change=0,desired=None,graphi
             if case=='noli':return error+14
             put(p,li)
         else:
+            if h in (101,102):
+                if key=='09576e91-6d3f-11d2-8e39-00a0c969723b':put(p,path+256)
+                else:
+                    assert key=='8cf2f62c-bc9b-4821-808d-ec9ec421a1a0'
+                    put(p,path+512)
+                return
             assert h==dev
             if key=='964e5b22-6459-11d2-8e39-00a0c969723b':put(p,fs)
             elif key=='09576e91-6d3f-11d2-8e39-00a0c969723b':put(p,path)
@@ -200,6 +206,17 @@ def emulate(case='ok',config=cfg,scope=12,shuffle=0,change=0,desired=None,graphi
     rawpath=b'\x01\x01\x06\x00\x02\x03'+b'\x04\x01\x2a\x00'+bytes(range(38))
     end=b'\x7f\xff\x04\x00'
     c.mem_write(path,rawpath+end if case!='badpath' else b'\x01\x01\x00\x00')
+    if usb:
+        c.mem_write(path,b'\x03\x05\x06\x00\x01\x00'+rawpath+end)
+        rawpath=b'\x03\x17\x10\x00'+bytes(12)+rawpath
+        c.mem_write(path+256,rawpath+end)
+        c.mem_write(path+512,struct.pack('<IIB',4096,2,int(usb!='data')))
+        def volumes(kind,g,search,count,rsp):
+            assert kind==2 and not search and guid(g)=='964e5b22-6459-11d2-8e39-00a0c969723b'
+            put(count,{'missing':1,'duplicate':3}.get(usb,2))
+            put(get(rsp+40),path+640)
+            c.mem_write(path+640,pack(dev)+pack(101)+pack(102))
+        bind(bs+312,volumes)
     def alloc(t,n,p,*_):
         if graphics and (n>65536 or pixels in memtrack):
             serial[0]+=1
@@ -261,7 +278,7 @@ def emulate(case='ok',config=cfg,scope=12,shuffle=0,change=0,desired=None,graphi
                     Path(capture).write_bytes(bytes(c.mem_read(ptr,visible)))
                 c.mem_unmap(ptr,(addrs[ptr]+4095)&~4095)
             memtrack.remove(ptr)
-        else:assert ptr==mem
+        else:assert ptr==mem or (usb and ptr==path+640)
     bind(bs+64,alloc);bind(bs+72,free);bind(bs+200,load);bind(bs+208,start);bind(bs+224,unload)
     bind(fs+8,volume);bind(root+8,f_open);bind(skin+32,read);bind(skin+16,close)
     for h in (root,file,log):bind(h+16,close)
@@ -372,6 +389,7 @@ def emulate(case='ok',config=cfg,scope=12,shuffle=0,change=0,desired=None,graphi
     elif case in ('noli','nomgr','rejected','badpath','nomem'):
         assert not booted and not requests and not writes
         if case=='rejected':assert events==['load','unload']
+        if usb in ('missing','duplicate','data'):assert not events
     elif case=='rollbackfail':
         assert events==['load','unload'] and not booted and 'Rollback unconfirmed' in logdata[-1]
     else:

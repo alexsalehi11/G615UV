@@ -13,6 +13,7 @@
 static EFI_GUID loaded=EFI_LOADED_IMAGE_PROTOCOL_GUID;
 static EFI_GUID fsid=EFI_SIMPLE_FILE_SYSTEM_PROTOCOL_GUID;
 static EFI_GUID pathid=EFI_DEVICE_PATH_PROTOCOL_GUID;
+#include "destination.h"
 static CHAR16 bootfile[]=L"\\EFI\\Microsoft\\Boot\\bootmgfw.efi";
 static CHAR16 cfgfile[]=L"\\EFI\\G615UV\\uv.cfg";
 static UINT8 bytes[MAX_CFG+1];
@@ -49,7 +50,7 @@ static EFI_STATUS config(EFI_FILE_PROTOCOL *root){
 }
 /* Equivalent to FileDevicePath(DeviceHandle, bootfile). Retain *all*
  * hardware and partition nodes. Reject a malformed or multi-instance path.
- * No scan of other disks and no fallback to the removable media loader. */
+ * No fallback to the removable media loader. */
 static EFI_STATUS windows(EFI_BOOT_SERVICES *bs,EFI_HANDLE image,EFI_HANDLE dev,EFI_HANDLE *child){
     EFI_DEVICE_PATH_PROTOCOL *path=NULL;
     EFI_STATUS s=bs->HandleProtocol(dev,&pathid,(VOID**)&path);
@@ -95,7 +96,8 @@ EFI_STATUS EFIAPI EfiMain(EFI_HANDLE image,EFI_SYSTEM_TABLE *st){
     EFI_HANDLE dev=li->DeviceHandle;
     EFI_FILE_PROTOCOL *root=open_volume(bs,dev);
     EFI_STATUS cfg=config(root);
-    s=windows(bs,image,dev,&child);
+    EFI_HANDLE target=destination(bs,dev);
+    s=target ? windows(bs,image,target,&child) : EFI_NOT_FOUND;
     if(EFI_ERROR(s)){
         say(st,L"G615UV - Windows loader unavailable, no changes\r\n");
         write_log(root,"Windows loader failed before tuning",NULL,s);
